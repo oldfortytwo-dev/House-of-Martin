@@ -1,0 +1,23 @@
+# Runs the pre-deploy checks on every pull request. Deploys are run by hand, and
+# firebase.json runs the same checks before each hosting or functions deploy.
+name: Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run checks
+        run: node scripts/check.mjs
