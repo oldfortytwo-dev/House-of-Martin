@@ -1254,5 +1254,5 @@ scratchpad, same as the earlier extraContacts/GEDCOM migration scripts.
 
 - Prefer diagnosing root cause over patching symptoms
 - Surgical, precise edits — verify exact anchor text before replacing
-- Syntax-check JS after edits (`node --check` on extracted script blocks, or equivalent)
+- Run `node scripts/check.mjs` after edits (syntax, missing element ids, missing Firebase imports, `config/appearance` merges). `firebase.json` also runs it before every hosting and functions deploy, and a failure stops the deploy; it runs on pull requests too
 - No build step, no framework — plain HTML/JS matching the `auggies-deploy` repo's style
