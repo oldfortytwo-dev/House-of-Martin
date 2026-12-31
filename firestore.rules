@@ -42,7 +42,13 @@ service cloud.firestore {
     // Users can read their own doc and (once approved) the roster; only admins edit roles/status.
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isApprovedMember());
-      allow create: if signedIn() && request.auth.uid == userId; // self-provision on invite redemption
+      // Self-provision on invite redemption. New accounts must start as pending, with the role
+      // their invite code grants, so nobody can sign up straight into an approved account.
+      allow create: if signedIn() && request.auth.uid == userId &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.inviteCodeUsed is string &&
+        exists(/databases/$(database)/documents/inviteCodes/$(request.resource.data.inviteCodeUsed)) &&
+        request.resource.data.role == get(/databases/$(database)/documents/inviteCodes/$(request.resource.data.inviteCodeUsed)).data.get('role', 'member');
       allow update: if signedIn() && (
         (request.auth.uid == userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status'])) ||
         isAdmin()
